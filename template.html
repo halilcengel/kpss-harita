@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KPSS 2026-2 · Nitelik Kodu Haritası</title>
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#fff;--ink:#14181f;--muted:#6b7380;--line:#e4e7ec;--soft:#f1f2f4;
+  --empty:#eceef2;--accent:#1f5eff;--accent-soft:#e8efff;--good:#0f7b4a;--good-soft:#e3f5ec;--warn:#9a5b00;--warn-soft:#fdf1dc;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;background:var(--bg);color:var(--ink);display:flex;flex-direction:column}
+header{display:flex;align-items:flex-start;gap:14px 20px;padding:12px 22px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1{font-size:15px;font-weight:600;margin:6px 0 0;white-space:nowrap}
+h1 small{display:block;font-weight:400;color:var(--muted);font-size:12px}
+.field{display:flex;flex-direction:column;gap:3px;flex:1;min-width:280px;max-width:520px;position:relative}
+.field label{font-size:11.5px;color:var(--muted);font-weight:500}
+.codes{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:5px 6px;background:#fff;min-height:38px}
+.codes:focus-within{border-color:var(--accent)}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);font-weight:600;font-variant-numeric:tabular-nums;border-radius:5px;padding:3px 4px 3px 8px;font-size:13px;max-width:100%}
+.chip.prog{background:var(--ink);color:#fff}
+.chip.prog span{font-weight:400;opacity:.8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.chip.derived{background:#fff;border:1px dashed #9db6ff;padding:2px 3px 2px 7px}
+.chip.zero{background:var(--soft);color:var(--muted);border-color:var(--line)}
+.chip em{font-style:normal;font-weight:400;opacity:.75}
+.chip button{border:0;background:none;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:0 3px;opacity:.6}
+.chip button:hover{opacity:1}
+.codes input{border:0;outline:0;flex:1;min-width:120px;font:inherit;padding:3px 4px}
+.ac{position:absolute;top:100%;left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:0 8px 24px rgba(20,24,31,.12);z-index:10;margin-top:4px;max-height:320px;overflow:auto;display:none}
+.ac div{padding:7px 10px;cursor:pointer;display:flex;gap:10px;font-size:13px}
+.ac div b{font-variant-numeric:tabular-nums;color:var(--muted);font-weight:500;min-width:36px}
+.ac div.on,.ac div:hover{background:var(--accent-soft)}
+.stats{margin-left:auto;display:flex;gap:22px;font-variant-numeric:tabular-nums;padding-top:6px}
+.stats div{font-size:12px;color:var(--muted)}
+.stats b{display:block;font-size:18px;color:var(--ink);font-weight:600}
+main{flex:1;display:grid;grid-template-columns:minmax(0,1fr) 480px;min-height:0}
+.mapwrap{position:relative;padding:18px;display:flex;flex-direction:column;min-height:0}
+svg{width:100%;height:auto;max-height:100%;display:block}
+.p{stroke:#fff;stroke-width:.7;cursor:pointer;transition:fill .15s}
+.p:hover{stroke:var(--ink);stroke-width:1.2}
+.p.sel{stroke:var(--ink);stroke-width:2}
+.lbl{font-size:10px;font-weight:600;fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central;font-variant-numeric:tabular-nums}
+.lbl.dark{fill:var(--ink)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;padding:6px 9px;border-radius:6px;font-size:12px;white-space:nowrap;transform:translate(-50%,-120%);display:none}
+.legend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-top:8px}
+.legend .bar{display:flex;height:8px;border-radius:4px;overflow:hidden}
+.legend .bar i{width:34px}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.ahead{padding:16px 18px 12px;border-bottom:1px solid var(--line)}
+.ahead h2{margin:0;font-size:17px;font-weight:600}
+.ahead p{margin:2px 0 0;color:var(--muted);font-size:12.5px}
+.ahead .back{border:0;background:none;color:var(--accent);cursor:pointer;padding:0;font:inherit;font-size:12.5px;margin-bottom:6px}
+.tools{display:flex;gap:8px;margin-top:10px}
+.filter,.sort{border:1px solid var(--line);border-radius:7px;padding:7px 9px;font:inherit;font-size:13px;outline:0;background:#fff}
+.filter{flex:1;min-width:0}
+.filter:focus,.sort:focus{border-color:var(--accent)}
+.list{overflow:auto;flex:1;padding:6px 0 20px}
+.sec{padding:14px 18px 4px}
+.sec>h4{margin:0 0 8px;font-size:12px;color:var(--muted);font-weight:600}
+.cmp{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.cmp .row{display:grid;grid-template-columns:44px 1fr auto;gap:10px;padding:10px 12px;border-top:1px solid var(--line);align-items:start}
+.cmp .row:first-child{border-top:0}
+.cmp .rank{font-variant-numeric:tabular-nums;font-weight:700;font-size:15px}
+.cmp .rank small{display:block;font-weight:600;color:var(--accent);font-size:12px}
+.cmp .d{font-size:12.5px;color:var(--muted);margin-top:3px}
+.cmp .num{text-align:right;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted);white-space:nowrap}
+.cmp .num b{color:var(--ink);font-size:13.5px}
+.note{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+.pill{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:10px;white-space:nowrap}
+.pill.dar{background:var(--good-soft);color:var(--good)}
+.pill.orta{background:var(--warn-soft);color:var(--warn)}
+.pill.genis{background:var(--soft);color:var(--muted)}
+.grp{padding:12px 18px 4px}
+.grp h3{margin:0 0 6px;font-size:12px;letter-spacing:.02em;color:var(--muted);font-weight:600;display:flex;justify-content:space-between;gap:10px}
+.rec{border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.rec .t{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.rec .t b{font-weight:600}
+.rec .adet{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+.rec .m{color:var(--muted);font-size:12.5px;margin-top:2px}
+.rec .n{margin-top:7px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.rec .n span.c{font-size:11.5px;font-variant-numeric:tabular-nums;padding:1px 6px;border-radius:4px;background:var(--soft);color:var(--muted);cursor:help}
+.rec .n span.c.hit{background:var(--accent);color:#fff}
+.req{margin-top:8px;border-top:1px solid var(--soft);padding-top:4px;font-size:12.5px}
+.req .ln{display:grid;grid-template-columns:40px 1fr;gap:8px;padding:2px 0}
+.req .ln code{font:600 11.5px/1.6 ui-monospace,Menlo,monospace;color:var(--muted)}
+.req .ln.hit code{color:var(--accent)}
+.req .ln.hit span{color:var(--ink)}
+.req .ln span{color:var(--muted)}
+.req .lab{font-size:10.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;margin:6px 0 2px}
+details{margin:2px 0 2px 48px}
+details summary{cursor:pointer;color:var(--accent);font-size:12px;list-style:none}
+details summary::-webkit-details-marker{display:none}
+details ul{margin:4px 0 2px;padding-left:16px;color:var(--muted);font-size:12px}
+details li.me{color:var(--ink);font-weight:600}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:9px 18px;cursor:pointer;border-bottom:1px solid var(--soft)}
+.prow:hover{background:#f8f9fb}
+.prow .bar{height:5px;background:var(--accent);border-radius:3px;margin-top:5px;opacity:.8}
+.prow .nm{flex:1}
+.prow .c{font-variant-numeric:tabular-nums;color:var(--muted);font-size:12.5px;text-align:right;white-space:nowrap;margin-left:14px}
+.prow .c b{color:var(--ink);font-size:14px}
+.empty{padding:40px 18px;color:var(--muted);text-align:center}
+@media (max-width:1100px){main{grid-template-columns:1fr}aside{border-left:0;border-top:1px solid var(--line)}body{height:auto}.list{overflow:visible}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Nitelik Kodu Haritası<small>KPSS 2026-2 · Tablo-3 · Lisans · __TOTAL__ kadro kaydı</small></h1>
+  <div class="field">
+    <label for="progIn">Mezun olduğun bölüm (ad ya da bölüm kodu)</label>
+    <div class="codes" id="progBox"><input id="progIn" autocomplete="off"></div>
+    <div class="ac" id="ac"></div>
+  </div>
+  <div class="field">
+    <label for="codeIn">Nitelik kodları <span style="font-weight:400">· kesik çizgili olanlar bölümden otomatik geliyor</span></label>
+    <div class="codes" id="codes"><input id="codeIn" placeholder="Kod yazıp Enter" inputmode="numeric"></div>
+  </div>
+  <div class="stats">
+    <div><b id="sRec">0</b>kayıt</div>
+    <div><b id="sAdet">0</b>kontenjan</div>
+    <div><b id="sIl">0</b>il</div>
+  </div>
+</header>
+<main>
+  <div class="mapwrap" id="mapwrap">
+    <svg id="map" viewBox="0 0 __W__ __H__"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="tip" id="tip"></div>
+  </div>
+  <aside>
+    <div class="ahead" id="ahead"></div>
+    <div class="list" id="list"></div>
+  </aside>
+</main>
+<script>
+const ROWS=__ROWS__;
+const GEO=__GEO__;
+const DICT=__DICT__; // {nit:{kod:{desc,prog[]}}, prog:{kod:ad}, ozel:{kod:açıklama}}
+const NPROG=Object.keys(DICT.prog).length;
+const RAMP=["#dbe6ff","#a9c2ff","#6f97ff","#3a6cf5","#1a47c9","#0d2c86"];
+const NS="http://www.w3.org/2000/svg";
+const $=id=>document.getElementById(id);
+const fmt=n=>n.toLocaleString("tr-TR");
+const trUp=s=>String(s).replace(/i/g,"İ").replace(/ı/g,"I").toLocaleUpperCase("tr-TR");
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const title=s=>s.toLocaleLowerCase("tr-TR").replace(/(^|[\s(/-])(\p{L})/gu,(m,a,b)=>a+b.toLocaleUpperCase("tr-TR")).replace(/(^|\s)(Ve|Veya|İle)(?=\s)/g,(m,a,w)=>a+w.toLocaleLowerCase("tr-TR"));
+const isEdu=c=>!!DICT.nit[c];
+const codeDesc=c=>DICT.nit[c]?.desc||DICT.ozel[c]||(DICT.prog[c]?`Nitelik kodu değil; bölüm kodu (${title(DICT.prog[c])})`:"Açıklama bulunamadı");
+// rakip havuzu = o kodla başvurabilen bölüm sayısı
+const poolOfCode=c=>c==="4001"?NPROG:(DICT.nit[c]?.prog.length||0);
+const poolOfRec=r=>{const e=r.nit.filter(isEdu);if(e.includes("4001"))return NPROG;return new Set(e.flatMap(c=>DICT.nit[c].prog)).size};
+const poolPill=n=>n>=NPROG?`<span class="pill genis">Tüm bölümlere açık</span>`:n<=10?`<span class="pill dar">Dar havuz · ${n} bölüm</span>`:n<=40?`<span class="pill orta">Orta havuz · ${n} bölüm</span>`:`<span class="pill genis">Geniş havuz · ${n} bölüm</span>`;
+
+// durum — URL: #b=3356&n=4001&x=
+function readHash(){
+  if(!location.hash)return {progs:["3356"],manual:[],excl:[]};
+  const h=new URLSearchParams(location.hash.slice(1));
+  const L=k=>(h.get(k)||"").split(",").filter(Boolean);
+  return {progs:L("b"),manual:L("n"),excl:L("x")};
+}
+let state={...readHash(),sel:null,q:"",sort:"kurum"};
+const provByName=Object.fromEntries(GEO.prov.map(p=>[p.name,p]));
+const derivedCodes=()=>state.progs.length?["4001",...Object.keys(DICT.nit).filter(c=>DICT.nit[c].prog.some(p=>state.progs.includes(p)))]:[];
+const activeCodes=()=>[...new Set([...derivedCodes(),...state.manual])].filter(c=>!state.excl.includes(c));
+
+// ---- harita
+const svg=$("map"),gP=document.createElementNS(NS,"g"),gL=document.createElementNS(NS,"g");
+svg.append(gP,gL);
+GEO.prov.forEach(p=>{
+  const el=document.createElementNS(NS,"path");
+  el.setAttribute("d",p.d);el.setAttribute("class","p");el.dataset.n=p.name;gP.append(el);p.el=el;
+  const t=document.createElementNS(NS,"text");
+  t.setAttribute("x",p.cx);t.setAttribute("y",p.cy);t.setAttribute("class","lbl");gL.append(t);p.lbl=t;
+});
+const tip=$("tip"),wrap=$("mapwrap");
+gP.addEventListener("mousemove",e=>{
+  const n=e.target.dataset.n;if(!n){tip.style.display="none";return}
+  const p=provByName[n],s=cur.byIl[n];
+  tip.innerHTML=`<b>${p.label}</b> · ${s?`${s.recs.length} kayıt, ${fmt(s.adet)} kontenjan`:"eşleşme yok"}`;
+  const r=wrap.getBoundingClientRect();
+  tip.style.left=(e.clientX-r.left)+"px";tip.style.top=(e.clientY-r.top)+"px";tip.style.display="block";
+});
+gP.addEventListener("mouseleave",()=>tip.style.display="none");
+gP.addEventListener("click",e=>{const n=e.target.dataset.n;if(n){state.sel=state.sel===n?null:n;state.q="";render()}});
+
+// ---- nitelik kodu girişi
+const codeIn=$("codeIn");
+function addCodes(txt){
+  txt.split(/[^0-9]+/).filter(Boolean).forEach(c=>{
+    if(state.excl.includes(c)){state.excl=state.excl.filter(x=>x!==c);return}
+    if(!state.manual.includes(c)&&!derivedCodes().includes(c))state.manual.push(c);
+  });
+  codeIn.value="";render();
+}
+function removeCode(c){
+  state.manual=state.manual.filter(x=>x!==c);
+  if(derivedCodes().includes(c)&&!state.excl.includes(c))state.excl.push(c);
+  render();
+}
+codeIn.addEventListener("keydown",e=>{
+  if(e.key==="Enter"||e.key===","||e.key===" "){e.preventDefault();addCodes(codeIn.value)}
+  else if(e.key==="Backspace"&&!codeIn.value){const a=activeCodes();if(a.length)removeCode(a[a.length-1])}
+});
+codeIn.addEventListener("blur",()=>codeIn.value&&addCodes(codeIn.value));
+codeIn.addEventListener("paste",e=>{e.preventDefault();addCodes(e.clipboardData.getData("text"))});
+$("codes").addEventListener("click",e=>{const c=e.target.dataset.rm;if(c)removeCode(c);else codeIn.focus()});
+
+// ---- bölüm girişi
+const progIn=$("progIn"),ac=$("ac");
+const PROGS=Object.entries(DICT.prog).map(([k,v])=>({k,v,u:trUp(v)}));
+let acItems=[],acIdx=0;
+function showAc(){
+  const q=progIn.value.trim();
+  if(!q){ac.style.display="none";return}
+  const u=trUp(q);
+  acItems=PROGS.filter(p=>!state.progs.includes(p.k)&&(p.k.startsWith(q)||p.u.includes(u)))
+    .sort((a,b)=>(b.k===q)-(a.k===q)||(b.u.startsWith(u))-(a.u.startsWith(u))||a.u.localeCompare(b.u,"tr")).slice(0,12);
+  acIdx=0;
+  ac.innerHTML=acItems.length?acItems.map((p,i)=>`<div data-i="${i}" class="${i?"":"on"}"><b>${p.k}</b>${esc(title(p.v))}</div>`).join(""):`<div style="cursor:default;color:var(--muted)">Bölüm bulunamadı</div>`;
+  ac.style.display="block";
+}
+function pickProg(p){if(p){state.progs.push(p.k);state.excl=[]}progIn.value="";ac.style.display="none";render();progIn.focus()}
+progIn.addEventListener("input",showAc);
+progIn.addEventListener("keydown",e=>{
+  if((e.key==="ArrowDown"||e.key==="ArrowUp")&&acItems.length){e.preventDefault();acIdx=(acIdx+(e.key==="ArrowDown"?1:-1)+acItems.length)%acItems.length;[...ac.children].forEach((d,i)=>d.classList.toggle("on",i===acIdx))}
+  else if(e.key==="Enter"){e.preventDefault();pickProg(acItems[acIdx])}
+  else if(e.key==="Escape")ac.style.display="none";
+  else if(e.key==="Backspace"&&!progIn.value&&state.progs.length){state.progs.pop();render()}
+});
+ac.addEventListener("mousedown",e=>{const d=e.target.closest("[data-i]");if(d){e.preventDefault();pickProg(acItems[+d.dataset.i])}});
+progIn.addEventListener("blur",()=>setTimeout(()=>ac.style.display="none",120));
+$("progBox").addEventListener("click",e=>{const c=e.target.dataset.rmp;if(c){state.progs=state.progs.filter(x=>x!==c);render()}else progIn.focus()});
+
+// ---- hesap
+let cur={byIl:{},recs:[],cs:[],per:[]};
+function compute(){
+  const cs=activeCodes();
+  const recs=ROWS.filter(r=>cs.some(c=>r.nit.includes(c))).map(r=>({...r,pool:poolOfRec(r)}));
+  const byIl={};
+  recs.forEach(r=>{(byIl[r.il]??={recs:[],adet:0}).recs.push(r);byIl[r.il].adet+=+r.adet||0});
+  const per=cs.map(c=>{
+    const rs=ROWS.filter(r=>r.nit.includes(c));
+    const adet=rs.reduce((s,r)=>s+(+r.adet||0),0),pool=poolOfCode(c);
+    return {c,n:rs.length,adet,il:new Set(rs.map(r=>r.il)).size,pool,edu:isEdu(c),score:pool?adet/pool:0};
+  });
+  return {cs,recs,byIl,per};
+}
+function color(v,max){
+  if(!v)return "var(--empty)";
+  const t=Math.log(v+1)/Math.log(max+1);
+  return RAMP[Math.min(RAMP.length-1,Math.floor(t*RAMP.length*0.999))];
+}
+
+// ---- kayıt kartı
+function recCard(r,showIl,showKurum){
+  const cs=cur.cs;
+  const loc=[showIl?provByName[r.il]?.label:null,r.ilce&&r.ilce!=="-"?r.ilce:null,r.birim&&r.birim!=="-"?r.birim:null].filter(Boolean).join(" · ");
+  const meta=[r.istihdam,r.teskilat,r.sinif&&`${r.sinif}${r.derece?" "+r.derece+". derece":""}`].filter(Boolean).join(" · ");
+  const edu=r.nit.filter(isEdu),oz=r.nit.filter(c=>!isEdu(c));
+  const eduHtml=edu.map(c=>{
+    const n=DICT.nit[c],hit=cs.includes(c);
+    const progs=n.prog.map(p=>`<li class="${state.progs.includes(p)?"me":""}">${p} · ${esc(title(DICT.prog[p]||"?"))}</li>`).join("");
+    return `<div class="ln${hit?" hit":""}"><code>${c}</code><span>${esc(n.desc)}</span></div>`+
+      (n.prog.length?`<details${hit&&n.prog.length<=8?" open":""}><summary>Kabul edilen bölüm kodları (${n.prog.length})</summary><ul>${progs}</ul></details>`:"");
+  }).join("");
+  const ozHtml=oz.map(c=>`<div class="ln"><code>${c}</code><span>${esc(codeDesc(c))}</span></div>`).join("");
+  return `<div class="rec">
+    <div class="t"><b>${showKurum?esc(r.kurum)+" · ":""}${esc(r.kadro)}</b><span class="adet">${r.adet} kişi</span></div>
+    <div class="m">${esc(loc)}</div>
+    <div class="m">${esc(meta)} · ÖSYM ${r.kod}</div>
+    <div class="n">${poolPill(r.pool)}${r.nit.map(n=>`<span class="c${cs.includes(n)?" hit":""}" title="${esc(codeDesc(n))}">${n}</span>`).join("")}</div>
+    <div class="req">
+      ${eduHtml?`<div class="lab">Öğrenim şartı · biri yeterli</div>${eduHtml}`:""}
+      ${ozHtml?`<div class="lab">Ek şartlar · hepsi aranır</div>${ozHtml}`:""}
+    </div>
+  </div>`;
+}
+const sorters={havuz:(a,b)=>a.pool-b.pool||b.adet-a.adet,adet:(a,b)=>b.adet-a.adet||a.pool-b.pool};
+function listHtml(recs,showIl){
+  if(state.sort!=="kurum")return `<div class="grp">${[...recs].sort(sorters[state.sort]).map(r=>recCard(r,showIl,true)).join("")}</div>`;
+  const g={};recs.forEach(r=>(g[r.kurum]??=[]).push(r));
+  return Object.entries(g).sort((a,b)=>b[1].length-a[1].length||a[0].localeCompare(b[0],"tr"))
+    .map(([k,rs])=>`<div class="grp"><h3><span>${esc(k)}</span><span>${rs.reduce((s,r)=>s+(+r.adet||0),0)} kişi</span></h3>${rs.map(r=>recCard(r,showIl,false)).join("")}</div>`).join("");
+}
+function matchQ(r){
+  if(!state.q)return true;const q=trUp(state.q);
+  return [r.kurum,r.kadro,r.ilce,r.birim,r.kod,provByName[r.il]?.label||r.il].some(x=>trUp(x).includes(q));
+}
+
+// ---- avantaj karşılaştırması
+const num=x=>x>=1?fmt(Math.round(x*10)/10):x.toFixed(2).replace(".",",");
+function compareHtml(){
+  const per=cur.per.filter(p=>p.edu&&p.n).sort((a,b)=>b.score-a.score);
+  const other=cur.per.filter(p=>!(p.edu&&p.n));
+  if(!cur.per.length)return "";
+  return `<div class="sec"><h4>Hangi nitelik kodu daha avantajlı?</h4>
+    <div class="cmp">${per.map((p,i)=>`<div class="row">
+      <div class="rank">${i+1}.<small>${p.c}</small></div>
+      <div>${poolPill(p.pool)}<div class="d">${esc(codeDesc(p.c))}</div></div>
+      <div class="num"><b>${p.n}</b> kayıt<br><b>${fmt(p.adet)}</b> kişi · ${p.il} il<br>${num(p.score)} kişi / bölüm</div>
+    </div>`).join("")}
+    ${other.map(p=>`<div class="row"><div class="rank" style="color:var(--muted)">–<small style="color:var(--muted)">${p.c}</small></div><div><div class="d">${esc(codeDesc(p.c))}${p.n?"":" · Bu tabloda hiç geçmiyor."}</div></div><div class="num">${p.n?`<b>${p.n}</b> kayıt<br><b>${fmt(p.adet)}</b> kişi`:""}</div></div>`).join("")}
+    </div>
+    <p class="note">Sıralama, toplam kontenjanın o koda başvurabilen bölüm sayısına oranına göre yapılıyor. Az bölüme açık kodlarda rakip havuzu dar olur. 4001 tüm lisans mezunlarına açık olduğu için rekabeti en yüksek koddur. Bu kaba bir gösterge; gerçek rekabet, tercih eden aday sayısına ve puanlara bağlı.</p>
+  </div>`;
+}
+
+// ---- çizim
+function render(){
+  const h=[`b=${state.progs.join(",")}`,`n=${state.manual.join(",")}`];if(state.excl.length)h.push(`x=${state.excl.join(",")}`);
+  history.replaceState(null,"","#"+h.join("&"));
+  cur=compute();
+  const pb=$("progBox");pb.querySelectorAll(".chip").forEach(c=>c.remove());
+  state.progs.forEach(k=>{
+    const s=document.createElement("span");s.className="chip prog";
+    s.innerHTML=`${k} <span>${esc(title(DICT.prog[k]||"bilinmeyen bölüm"))}</span><button data-rmp="${k}" aria-label="Kaldır">×</button>`;
+    pb.insertBefore(s,progIn);
+  });
+  progIn.placeholder=state.progs.length?"Başka bölüm ekle":"ör. 3356 ya da uluslararası ticaret";
+  const box=$("codes");box.querySelectorAll(".chip").forEach(c=>c.remove());
+  const der=derivedCodes();
+  cur.per.forEach(p=>{
+    const s=document.createElement("span");
+    s.className="chip"+(p.n?"":" zero")+(der.includes(p.c)&&!state.manual.includes(p.c)?" derived":"");
+    s.title=codeDesc(p.c)+(p.n?` · ${p.n} kayıtta geçiyor`:" · bu tabloda geçmiyor");
+    s.innerHTML=`${p.c} <em>${p.n}</em><button data-rm="${p.c}" aria-label="Kaldır">×</button>`;
+    box.insertBefore(s,codeIn);
+  });
+  const ils=Object.keys(cur.byIl);
+  $("sRec").textContent=fmt(cur.recs.length);
+  $("sAdet").textContent=fmt(cur.recs.reduce((s,r)=>s+(+r.adet||0),0));
+  $("sIl").textContent=ils.length;
+  const max=Math.max(1,...ils.map(k=>cur.byIl[k].recs.length));
+  GEO.prov.forEach(p=>{
+    const s=cur.byIl[p.name],v=s?s.recs.length:0,col=color(v,max),i=RAMP.indexOf(col);
+    p.el.style.fill=col;p.el.classList.toggle("sel",state.sel===p.name);
+    p.lbl.textContent=v||"";p.lbl.classList.toggle("dark",i>-1&&i<2);
+  });
+  if(state.sel)gP.append(provByName[state.sel].el);
+  $("legend").innerHTML=`<span>1</span><span class="bar">${RAMP.map(c=>`<i style="background:${c}"></i>`).join("")}</span><span>${max} kayıt / il</span><span style="margin-left:auto">İle tıkla, detay sağda açılır</span>`;
+  const head=$("ahead"),list=$("list");
+  const tools=ph=>`<div class="tools"><input class="filter" id="q" placeholder="${ph}" value="${esc(state.q)}">
+    <select class="sort" id="sort"><option value="kurum">Kuruma göre</option><option value="havuz">Rakip havuzu dar önce</option><option value="adet">Kontenjan çok önce</option></select></div>`;
+  if(state.sel){
+    const p=provByName[state.sel],s=cur.byIl[state.sel];
+    const recs=(s?s.recs:[]).filter(matchQ);
+    head.innerHTML=`<button class="back" id="back">← Tüm iller</button><h2>${p.label}</h2>
+      <p>${s?`${s.recs.length} kayıt · ${fmt(s.adet)} kontenjan · ${new Set(s.recs.map(r=>r.kurum)).size} kurum`:"Bu ilde girilen kodlara uyan kayıt yok"}</p>${s?tools("Kurum, kadro, ilçe ara"):""}`;
+    list.innerHTML=recs.length?listHtml(recs,false):(s?`<div class="empty">Aramaya uyan kayıt yok</div>`:"");
+    $("back").onclick=()=>{state.sel=null;state.q="";render()};
+  }else{
+    head.innerHTML=`<h2>Tüm iller</h2><p>${cur.cs.length?"Kodlardan en az birini isteyen kadrolar":"Bölüm ya da nitelik kodu gir"}</p>${cur.recs.length?tools("Kurum, kadro, il ara"):""}`;
+    if(state.q){
+      const recs=cur.recs.filter(matchQ);
+      list.innerHTML=recs.length?listHtml(recs,true):`<div class="empty">Aramaya uyan kayıt yok</div>`;
+    }else{
+      const amax=Math.max(1,...ils.map(k=>cur.byIl[k].recs.length));
+      list.innerHTML=compareHtml()+(ils.length?`<div class="sec"><h4>İller</h4></div>`:"")+ils.sort((a,b)=>cur.byIl[b].recs.length-cur.byIl[a].recs.length||a.localeCompare(b,"tr"))
+        .map(k=>{const s=cur.byIl[k],dar=s.recs.filter(r=>r.pool<=10).length;return `<div class="prow" data-il="${k}"><div class="nm">${provByName[k].label} ${dar?`<span class="pill dar">${dar} dar havuz</span>`:""}<div class="bar" style="width:${s.recs.length/amax*100}%"></div></div><div class="c"><b>${s.recs.length}</b> kayıt<br>${fmt(s.adet)} kişi</div></div>`}).join("")
+        +(ils.length?"":`<div class="empty">${cur.cs.length?"Eşleşen kayıt yok":"Kod girilmedi"}</div>`);
+      list.querySelectorAll(".prow").forEach(el=>el.onclick=()=>{state.sel=el.dataset.il;render()});
+    }
+  }
+  const q=$("q");
+  if(q)q.oninput=()=>{state.q=q.value;const pos=q.selectionStart;render();const n=$("q");n.focus();n.setSelectionRange(pos,pos)};
+  const so=$("sort");if(so){so.value=state.sort;so.onchange=()=>{state.sort=so.value;render()}}
+}
+window.addEventListener("hashchange",()=>{Object.assign(state,readHash());render()});
+render();
+</script>
+</body>
+</html>
